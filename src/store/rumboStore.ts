@@ -1,13 +1,22 @@
 import { create } from 'zustand';
 
+import { extractUserContext, generateWeeklySummary, sendChatReply } from '@/lib/claude';
 import { todayISO } from '@/lib/dates';
-import { generateWeeklySummary, sendChatReply } from '@/lib/claude';
-import type { ChatMessage, DayEntry, Summary } from '@/lib/rumbo-data';
+import { DEEP_QUESTIONS, type ChatMessage, type DayEntry, type Habit, type Summary } from '@/lib/rumbo-data';
 import {
+  deleteCustomHabit,
+  deleteUserContextFact,
   fetchChatMessages,
   fetchCheckIns,
+  fetchCustomHabits,
+  fetchDeepAnswersForWeek,
+  fetchTodayDeepAnswer,
+  fetchUserContext,
   fetchWeeklySummaries,
   insertChatMessage,
+  insertCustomHabit,
+  insertDeepAnswer,
+  insertUserContextFact,
   insertWeeklySummary,
   upsertCheckIn,
 } from '@/lib/rumbo-db';
@@ -23,12 +32,16 @@ export type Draft = {
 
 export type RumboTab = 'inicio' | 'registro' | 'resumen' | 'rumbo';
 
+type UserContextFact = { id: string; fact: string };
+
 type RumboState = {
   userId: string | null;
   loaded: boolean;
   checkIns: DayEntry[];
   summaries: Record<string, Summary>;
   chatByWeek: Record<string, ChatMessage[]>;
+  customHabits: Habit[];
+  userContext: UserContextFact[];
 
   draft: Draft;
   editing: boolean;
@@ -38,6 +51,7 @@ type RumboState = {
   summaryError: string | null;
   chatInput: string;
   chatLoadingWeekId: string | null;
+  pendingDeepQuestion: string | null;
 
   loadAll: (userId: string) => Promise<void>;
   setTab: (tab: RumboTab) => void;
@@ -50,6 +64,11 @@ type RumboState = {
   generateSummary: (weekId: string) => Promise<void>;
   setChatInput: (v: string) => void;
   sendChatMessage: (weekId: string) => Promise<void>;
+  addCustomHabit: (habit: Omit<Habit, 'id'>) => Promise<void>;
+  removeCustomHabit: (habitId: string) => Promise<void>;
+  submitDeepAnswer: (answer: string) => Promise<void>;
+  dismissDeepQuestion: () => void;
+  removeUserContextFact: (id: string) => Promise<void>;
 };
 
 export const useRumboStore = create<RumboState>((set, get) => ({
@@ -58,6 +77,8 @@ export const useRumboStore = create<RumboState>((set, get) => ({
   checkIns: [],
   summaries: {},
   chatByWeek: {},
+  customHabits: [],
+  userContext: [],
 
   draft: { mood: 0, energy: 0, sleep: 0, activities: [], note: '' },
   editing: false,
@@ -67,17 +88,41 @@ export const useRumboStore = create<RumboState>((set, get) => ({
   summaryError: null,
   chatInput: '',
   chatLoadingWeekId: null,
+  pendingDeepQuestion: null,
 
   loadAll: async (userId) => {
-    const [checkIns, summaries, chatByWeek] = await Promise.all([
+    const [checkIns, summaries, chatByWeek, customHabits, userContext, todayDeepAnswer] = await Promise.all([
       fetchCheckIns(userId),
       fetchWeeklySummaries(userId),
       fetchChatMessages(userId),
+      fetchCustomHabits(userId),
+      fetchUserContext(userId),
+      fetchTodayDeepAnswer(userId, todayISO()),
     ]);
     const { weeks } = buildWeeks(checkIns, summaries, chatByWeek);
     const lastClosedWithoutSummary = [...weeks].reverse().find((w) => !w.summary);
     const defaultSelected = lastClosedWithoutSummary?.id ?? weeks[weeks.length - 1]?.id ?? null;
-    set({ userId, checkIns, summaries, chatByWeek, loaded: true, selectedSummaryWeekId: defaultSelected });
+
+    // Deep-question cadence: every 4th check-in, rotating category. Only relevant if
+    // today's check-in was already submitted (e.g. app closed before answering) and
+    // isn't answered yet — a fresh check-in still to come is handled in submitToday().
+    const todayIndex = checkIns.findIndex((c) => c.date === todayISO());
+    const dueForDeepQuestion = todayIndex >= 0 && (todayIndex + 1) % 4 === 0 && !todayDeepAnswer;
+    const pendingDeepQuestion = dueForDeepQuestion
+      ? DEEP_QUESTIONS[Math.floor(todayIndex / 4) % DEEP_QUESTIONS.length].question
+      : null;
+
+    set({
+      userId,
+      checkIns,
+      summaries,
+      chatByWeek,
+      customHabits,
+      userContext,
+      loaded: true,
+      selectedSummaryWeekId: defaultSelected,
+      pendingDeepQuestion,
+    });
   },
 
   setTab: (tab) => set({ activeTab: tab }),
@@ -117,7 +162,16 @@ export const useRumboStore = create<RumboState>((set, get) => ({
     };
     await upsertCheckIn(userId, entry);
     const without = checkIns.filter((c) => c.date !== entry.date);
-    set({ checkIns: [...without, entry].sort((a, b) => a.date.localeCompare(b.date)), editing: false });
+    const nextCheckIns = [...without, entry].sort((a, b) => a.date.localeCompare(b.date));
+
+    const isNewEntry = !checkIns.some((c) => c.date === entry.date);
+    const nextCount = without.length + 1;
+    const dueForDeepQuestion = isNewEntry && nextCount % 4 === 0;
+    const pendingDeepQuestion = dueForDeepQuestion
+      ? DEEP_QUESTIONS[Math.floor(without.length / 4) % DEEP_QUESTIONS.length].question
+      : get().pendingDeepQuestion;
+
+    set({ checkIns: nextCheckIns, editing: false, pendingDeepQuestion });
   },
 
   editToday: () =>
@@ -135,7 +189,7 @@ export const useRumboStore = create<RumboState>((set, get) => ({
   selectSummaryWeek: (id) => set({ selectedSummaryWeekId: id, summaryError: null }),
 
   generateSummary: async (weekId) => {
-    const { userId, checkIns, summaries, chatByWeek } = get();
+    const { userId, checkIns, summaries, chatByWeek, userContext } = get();
     if (!userId) return;
     set({ summaryLoading: true, summaryError: null });
     const { weeks, currentWeek } = buildWeeks(checkIns, summaries, chatByWeek);
@@ -145,7 +199,8 @@ export const useRumboStore = create<RumboState>((set, get) => ({
       return;
     }
     try {
-      const summary = await generateWeeklySummary(week);
+      const contextFacts = userContext.map((c) => c.fact);
+      const summary = await generateWeeklySummary(week, contextFacts);
       await insertWeeklySummary(userId, weekId, summary);
       const seedChat: ChatMessage[] = summary.preguntas?.[0] ? [{ role: 'assistant', text: summary.preguntas[0] }] : [];
       if (seedChat[0]) await insertChatMessage(userId, weekId, 'assistant', seedChat[0].text);
@@ -154,6 +209,15 @@ export const useRumboStore = create<RumboState>((set, get) => ({
         chatByWeek: { ...s.chatByWeek, [weekId]: seedChat },
         summaryLoading: false,
       }));
+
+      // Best-effort context extraction — never blocks or fails the summary itself.
+      const weekEnd = week.days.length ? week.days[week.days.length - 1].date : weekId;
+      const deepAnswers = await fetchDeepAnswersForWeek(userId, weekId, weekEnd);
+      const facts = await extractUserContext(week, deepAnswers);
+      for (const fact of facts) {
+        const saved = await insertUserContextFact(userId, fact);
+        set((s) => ({ userContext: [...s.userContext, saved] }));
+      }
     } catch {
       set({
         summaryLoading: false,
@@ -165,7 +229,7 @@ export const useRumboStore = create<RumboState>((set, get) => ({
   setChatInput: (v) => set({ chatInput: v }),
 
   sendChatMessage: async (weekId) => {
-    const { userId, chatInput, checkIns, summaries, chatByWeek } = get();
+    const { userId, chatInput, checkIns, summaries, chatByWeek, userContext } = get();
     const text = chatInput.trim();
     if (!text || !userId) return;
     set((s) => ({
@@ -178,8 +242,9 @@ export const useRumboStore = create<RumboState>((set, get) => ({
     const { weeks, currentWeek } = buildWeeks(checkIns, summaries, chatByWeek);
     const week = [...weeks, currentWeek].find((w) => w.id === weekId);
     const history = [...(chatByWeek[weekId] ?? []), { role: 'user' as const, text }];
+    const contextFacts = userContext.map((c) => c.fact);
     try {
-      const reply = await sendChatReply(week!, week?.summary ?? null, history);
+      const reply = await sendChatReply(week!, week?.summary ?? null, history, contextFacts);
       await insertChatMessage(userId, weekId, 'assistant', reply.trim());
       set((s) => ({
         chatByWeek: { ...s.chatByWeek, [weekId]: [...(s.chatByWeek[weekId] ?? []), { role: 'assistant', text: reply.trim() }] },
@@ -193,5 +258,36 @@ export const useRumboStore = create<RumboState>((set, get) => ({
         chatLoadingWeekId: null,
       }));
     }
+  },
+
+  addCustomHabit: async (habit) => {
+    const { userId } = get();
+    if (!userId) return;
+    const saved = await insertCustomHabit(userId, habit);
+    set((s) => ({ customHabits: [...s.customHabits, saved] }));
+  },
+
+  removeCustomHabit: async (habitId) => {
+    const { userId } = get();
+    if (!userId) return;
+    await deleteCustomHabit(userId, habitId);
+    set((s) => ({ customHabits: s.customHabits.filter((h) => h.id !== habitId) }));
+  },
+
+  submitDeepAnswer: async (answer) => {
+    const { userId, pendingDeepQuestion } = get();
+    if (!userId || !pendingDeepQuestion || !answer.trim()) return;
+    const today = todayISO();
+    await insertDeepAnswer(userId, today, pendingDeepQuestion, answer.trim());
+    set({ pendingDeepQuestion: null });
+  },
+
+  dismissDeepQuestion: () => set({ pendingDeepQuestion: null }),
+
+  removeUserContextFact: async (id) => {
+    const { userId } = get();
+    if (!userId) return;
+    await deleteUserContextFact(userId, id);
+    set((s) => ({ userContext: s.userContext.filter((f) => f.id !== id) }));
   },
 }));

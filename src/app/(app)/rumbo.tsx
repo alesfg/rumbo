@@ -5,11 +5,15 @@ import Svg, { Circle, Path, Polyline } from 'react-native-svg';
 import { RumboScreen } from '@/components/rumbo/rumbo-screen';
 import { useRumboWeeks } from '@/hooks/use-rumbo-weeks';
 import { chartPointsFor, habitStreaksFor, trailNodesFor } from '@/lib/rumbo-derived';
+import { HABITS } from '@/lib/rumbo-data';
 import { useAuthStore } from '@/store/authStore';
 import { useRumboStore } from '@/store/rumboStore';
 
 export default function MiRumboScreen() {
   const { weeks, currentWeek } = useRumboWeeks();
+  const customHabits = useRumboStore((s) => s.customHabits);
+  const userContext = useRumboStore((s) => s.userContext);
+  const removeUserContextFact = useRumboStore((s) => s.removeUserContextFact);
   const selectSummaryWeek = useRumboStore((s) => s.selectSummaryWeek);
   const setTab = useRumboStore((s) => s.setTab);
   const signOut = useAuthStore((s) => s.signOut);
@@ -18,7 +22,7 @@ export default function MiRumboScreen() {
 
   const trailNodes = trailNodesFor(weeks, currentWeek);
   const { moodPoints, energyPoints } = chartPointsFor(weeks, currentWeek);
-  const habitStreaks = habitStreaksFor(weeks, currentWeek);
+  const habitStreaks = habitStreaksFor(weeks, currentWeek, [...HABITS, ...customHabits]);
 
   const goToWeek = (weekId: string) => {
     selectSummaryWeek(weekId);
@@ -82,6 +86,26 @@ export default function MiRumboScreen() {
               </Text>
             </View>
           ))}
+        </>
+      )}
+
+      {userContext.length > 0 && (
+        <>
+          <Text className="mb-2.5 mt-2 font-display-bold text-sm text-rumbo-text">Lo que Rumbo sabe de ti</Text>
+          {userContext.map((f) => (
+            <View
+              key={f.id}
+              className="mb-2 flex-row items-center gap-3 rounded-2xl bg-white px-3.5 py-3"
+              style={{ shadowColor: '#3A2A1F', shadowOpacity: 0.05, shadowRadius: 4, shadowOffset: { width: 0, height: 1 } }}>
+              <Text className="flex-1 font-body-medium text-[13.5px] leading-[1.35] text-rumbo-text">{f.fact}</Text>
+              <Pressable onPress={() => removeUserContextFact(f.id)} hitSlop={8}>
+                <Text className="font-display-bold text-rumbo-textSecondary">✕</Text>
+              </Pressable>
+            </View>
+          ))}
+          <Text className="mb-2 font-body text-[12px] text-rumbo-textSecondary">
+            Rumbo va anotando cosas de tus resúmenes semanales para acordarse de ti. Puedes borrar cualquiera cuando quieras.
+          </Text>
         </>
       )}
 

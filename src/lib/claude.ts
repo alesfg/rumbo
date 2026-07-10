@@ -1,4 +1,12 @@
-import { buildChatContext, buildWeeklySummaryPrompt, type ChatMessage, type Summary, type Week } from '@/lib/rumbo-data';
+import {
+  buildChatContext,
+  buildContextExtractionPrompt,
+  buildWeeklySummaryPrompt,
+  type ChatMessage,
+  type DeepAnswer,
+  type Summary,
+  type Week,
+} from '@/lib/rumbo-data';
 import { ensureSession, getSupabase } from '@/lib/supabase';
 
 // Calls the `rumbo-ai-complete` Supabase Edge Function, which holds the
@@ -22,15 +30,26 @@ function stripJsonFence(text: string) {
     .replace(/```\s*$/, '');
 }
 
-export async function generateWeeklySummary(week: Week): Promise<Summary> {
-  const { system, messages } = buildWeeklySummaryPrompt(week);
+export async function generateWeeklySummary(week: Week, userContext?: string[]): Promise<Summary> {
+  const { system, messages } = buildWeeklySummaryPrompt(week, userContext);
   const text = await callAiComplete(system, messages);
   return JSON.parse(stripJsonFence(text)) as Summary;
 }
 
-export async function sendChatReply(week: Week, summary: Summary | null, history: ChatMessage[]): Promise<string> {
-  const system = buildChatContext(week, summary);
+export async function sendChatReply(week: Week, summary: Summary | null, history: ChatMessage[], userContext?: string[]): Promise<string> {
+  const system = buildChatContext(week, summary, userContext);
   const messages = history.map((m) => ({ role: m.role, content: m.text }));
   const reply = await callAiComplete(system, messages);
   return reply.trim();
+}
+
+export async function extractUserContext(week: Week, deepAnswers: DeepAnswer[]): Promise<string[]> {
+  const { system, messages } = buildContextExtractionPrompt(week, deepAnswers);
+  try {
+    const text = await callAiComplete(system, messages);
+    const parsed = JSON.parse(stripJsonFence(text)) as { hechos: string[] };
+    return parsed.hechos ?? [];
+  } catch {
+    return [];
+  }
 }

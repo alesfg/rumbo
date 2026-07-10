@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AuthLogo } from '@/components/rumbo/auth-logo';
 import { useAuthStore } from '@/store/authStore';
 
 export default function RegisterScreen() {
@@ -38,6 +39,7 @@ export default function RegisterScreen() {
   return (
     <SafeAreaView className="flex-1 bg-rumbo-bg">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 justify-center px-6">
+        <AuthLogo />
         <Text className="mb-1 font-display-bold text-[28px] text-rumbo-text">Crea tu cuenta</Text>
         <Text className="mb-8 font-body-semibold text-sm text-rumbo-textSecondary">Para que tu progreso no se pierda</Text>
 

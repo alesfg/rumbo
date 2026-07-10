@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { AddHabitCard } from '@/components/rumbo/add-habit-card';
+import { DeepQuestionCard } from '@/components/rumbo/deep-question-card';
 import { EnergyIcon, MoodIcon, SleepIcon } from '@/components/rumbo/icons';
 import { RumboScreen } from '@/components/rumbo/rumbo-screen';
 import { ScaleMeter } from '@/components/rumbo/scale-meter';
@@ -20,10 +23,19 @@ export default function RegistroScreen() {
   const checkIns = useRumboStore((s) => s.checkIns);
   const draft = useRumboStore((s) => s.draft);
   const editing = useRumboStore((s) => s.editing);
+  const customHabits = useRumboStore((s) => s.customHabits);
+  const pendingDeepQuestion = useRumboStore((s) => s.pendingDeepQuestion);
   const setDraftField = useRumboStore((s) => s.setDraftField);
   const toggleDraftActivity = useRumboStore((s) => s.toggleDraftActivity);
   const submitToday = useRumboStore((s) => s.submitToday);
   const editToday = useRumboStore((s) => s.editToday);
+  const addCustomHabit = useRumboStore((s) => s.addCustomHabit);
+  const submitDeepAnswer = useRumboStore((s) => s.submitDeepAnswer);
+  const dismissDeepQuestion = useRumboStore((s) => s.dismissDeepQuestion);
+
+  const [addingHabit, setAddingHabit] = useState(false);
+
+  const allHabits = [...HABITS, ...customHabits];
 
   const today = todayISO();
   const todayEntry = checkIns.find((c) => c.date === today);
@@ -45,8 +57,8 @@ export default function RegistroScreen() {
           <ScaleMeter icon={<SleepIcon />} label="Sueño" scale={SLEEP_SCALE} value={draft.sleep} onSelect={(v) => setDraftField('sleep', v)} />
 
           <Text className="mb-2.5 font-display-bold text-[15px] text-rumbo-text">¿Qué se ha colado hoy?</Text>
-          <View className="mb-[18px] flex-row flex-wrap gap-2">
-            {HABITS.map((h) => {
+          <View className="mb-3 flex-row flex-wrap gap-2">
+            {allHabits.map((h) => {
               const selected = draft.activities.includes(h.id);
               const c = HABIT_COLORS[h.polarity];
               return (
@@ -60,7 +72,24 @@ export default function RegistroScreen() {
                 </Pressable>
               );
             })}
+            {!addingHabit && (
+              <Pressable
+                onPress={() => setAddingHabit(true)}
+                className="rounded-full border-[1.5px] border-dashed border-rumbo-border px-3.5 py-[9px]">
+                <Text className="font-body-semibold text-[13.5px] text-rumbo-textSecondary">+ Añadir hábito</Text>
+              </Pressable>
+            )}
           </View>
+
+          {addingHabit && (
+            <AddHabitCard
+              onCancel={() => setAddingHabit(false)}
+              onSave={(habit) => {
+                addCustomHabit(habit);
+                setAddingHabit(false);
+              }}
+            />
+          )}
 
           <Text className="mb-2 font-display-bold text-[15px] text-rumbo-text">Nota libre (opcional)</Text>
           <TextInput
@@ -100,7 +129,8 @@ export default function RegistroScreen() {
           </View>
           <View className="mb-3.5 flex-row flex-wrap gap-1.5">
             {todayEntry.activities.map((id) => {
-              const h = HABITS.find((x) => x.id === id)!;
+              const h = allHabits.find((x) => x.id === id);
+              if (!h) return null;
               const c = HABIT_COLORS[h.polarity];
               return (
                 <View key={id} style={{ backgroundColor: c.bg, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 100 }}>
@@ -115,6 +145,10 @@ export default function RegistroScreen() {
             <Text className="font-display-bold text-sm text-rumbo-orangeDark">Editar</Text>
           </Pressable>
         </View>
+      )}
+
+      {showSummary && pendingDeepQuestion && (
+        <DeepQuestionCard question={pendingDeepQuestion} onSubmit={submitDeepAnswer} onDismiss={dismissDeepQuestion} />
       )}
     </RumboScreen>
   );

@@ -14,6 +14,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 
 import { useAuthStore } from '@/store/authStore';
+import { useOnboardingStore } from '@/store/onboardingStore';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -32,16 +33,21 @@ export default function RootLayout() {
 
   const initAuth = useAuthStore((s) => s.init);
   const authInitializing = useAuthStore((s) => s.initializing);
+  const checkOnboarding = useOnboardingStore((s) => s.check);
+  const onboardingSeen = useOnboardingStore((s) => s.seen);
 
   useEffect(() => {
     initAuth();
-  }, [initAuth]);
+    checkOnboarding();
+  }, [initAuth, checkOnboarding]);
+
+  const ready = fontsLoaded && !authInitializing && onboardingSeen !== null;
 
   useEffect(() => {
-    if (fontsLoaded && !authInitializing) SplashScreen.hideAsync();
-  }, [fontsLoaded, authInitializing]);
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (!fontsLoaded || authInitializing) return null;
+  if (!ready) return null;
 
   return <Slot />;
 }

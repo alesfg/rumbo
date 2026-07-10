@@ -18,6 +18,8 @@ export const HABITS: Habit[] = [
   { id: 'trabajo_excesivo', label: 'Curro excesivo', emoji: '💼', polarity: 'negative' },
 ];
 
+export const EMOJI_CHOICES = ['🏃', '🥗', '📖', '🎮', '💻', '🧘', '☀️', '🎨', '🎵', '🍷', '📱', '💤'];
+
 export type ScaleOption = { v: number; word: string };
 
 export const MOOD_SCALE: ScaleOption[] = [
@@ -64,6 +66,19 @@ export type Summary = {
 export type ChatRole = 'assistant' | 'user';
 export type ChatMessage = { role: ChatRole; text: string };
 
+export type DeepQuestion = { category: string; question: string };
+
+export const DEEP_QUESTIONS: DeepQuestion[] = [
+  { category: 'dieta', question: '¿Cómo llevas la alimentación últimamente, más allá de si comiste sano o no?' },
+  { category: 'relaciones', question: '¿Cómo andan tus relaciones con la gente que te importa estos días?' },
+  { category: 'amor', question: '¿Cómo va tu vida sentimental últimamente?' },
+  { category: 'trabajo', question: 'Más allá del estrés del día a día, ¿cómo te sientes con tu trabajo en general?' },
+  { category: 'dinero', question: '¿Cómo te sientes con tus finanzas ahora mismo?' },
+  { category: 'autoestima', question: '¿Cómo te ves a ti mismo/a estos días?' },
+];
+
+export type DeepAnswer = { day: string; question: string; answer: string };
+
 export type Week = {
   id: string; // weekStart ISO date, doubles as the id
   label: string;
@@ -85,11 +100,17 @@ Reglas:
 - Nunca rompas el personaje ni menciones que eres una IA o un modelo de lenguaje.
 - Sé breve: 1–3 frases por intervención salvo que se pida explícitamente un JSON estructurado.`;
 
-export function buildWeeklySummaryPrompt(week: Week) {
+function userContextBlock(userContext?: string[]) {
+  if (!userContext || userContext.length === 0) return '';
+  return `\n\nCosas que ya sabes de este usuario de conversaciones anteriores (úsalas si vienen a cuento, no las repitas literal ni las menciones como si fueran una lista):\n${userContext.map((f) => `- ${f}`).join('\n')}`;
+}
+
+export function buildWeeklySummaryPrompt(week: Week, userContext?: string[]) {
   const dataJson = JSON.stringify({ semana: week.label, dias: week.days }, null, 2);
   return {
     system:
       CHARACTER_SYSTEM_PROMPT +
+      userContextBlock(userContext) +
       `\n\nAhora tu tarea es analizar los datos de una semana del usuario y devolver EXCLUSIVAMENTE un JSON válido (sin texto antes ni después, sin markdown) con esta forma exacta:
 {"positivos": ["...", "...", "..."], "negativos": ["...", "...", "..."], "direccion": "...", "preguntas": ["...", "..."]}
 
@@ -101,11 +122,25 @@ export function buildWeeklySummaryPrompt(week: Week) {
   };
 }
 
-export function buildChatContext(week: Week, summary: Summary | null) {
+export function buildChatContext(week: Week, summary: Summary | null, userContext?: string[]) {
   const dataJson = JSON.stringify({ semana: week.label, dias: week.days }, null, 2);
   const summaryJson = summary ? JSON.stringify(summary, null, 2) : '(resumen aún no generado)';
   return (
     CHARACTER_SYSTEM_PROMPT +
+    userContextBlock(userContext) +
     `\n\nContexto de la semana que estáis comentando (no lo repitas literal, úsalo para responder con criterio):\nDatos: ${dataJson}\nResumen que ya le diste al usuario: ${summaryJson}\n\nEstás en medio de una conversación de seguimiento tras el resumen semanal. Responde a lo que diga el usuario con naturalidad, en 1-3 frases, como el zorro Rumbo. Puedes hacer una pregunta de vuelta si tiene sentido.`
   );
+}
+
+export function buildContextExtractionPrompt(week: Week, deepAnswers: DeepAnswer[]) {
+  const dataJson = JSON.stringify({ semana: week.label, dias: week.days, respuestas_profundas: deepAnswers }, null, 2);
+  return {
+    system: `Analizas datos de una semana de un usuario de la app Rumbo para extraer hechos duraderos sobre su vida (no sobre su ánimo del día a día, eso ya se analiza aparte). Devuelve EXCLUSIVAMENTE un JSON válido (sin texto antes ni después, sin markdown) con esta forma exacta:
+{"hechos": ["...", "..."]}
+
+- 0 a 3 hechos concretos y duraderos (no efímeros) que se puedan inferir de las notas o respuestas profundas — cosas como relaciones importantes, situación laboral, preocupaciones recurrentes.
+- Cada hecho: una frase corta, en tercera persona, tipo nota de diario (ej. "Le preocupa la relación con su hermano", "Está pasando una racha de mucho estrés en el trabajo").
+- Si no hay nada nuevo o duradero que anotar, devuelve {"hechos": []}. No inventes nada que no esté respaldado por los datos.`,
+    messages: [{ role: 'user' as const, content: `Datos de la semana:\n\n${dataJson}\n\nDevuélveme el JSON.` }],
+  };
 }

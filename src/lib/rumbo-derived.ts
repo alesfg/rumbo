@@ -1,19 +1,19 @@
-import { HABITS, type DayEntry, type Week, type WeekTrend } from '@/lib/rumbo-data';
+import type { DayEntry, Habit, Week, WeekTrend } from '@/lib/rumbo-data';
 
 export type MascotState = 'genial' | 'bien' | 'regular' | 'preocupado';
-
-export const MOUTH_CONTROL_Y: Record<MascotState, number> = {
-  genial: 158,
-  bien: 142,
-  regular: 124,
-  preocupado: 104,
-};
 
 export const MASCOT_LABELS: Record<MascotState, string> = {
   genial: 'genial',
   bien: 'bien',
   regular: 'regular',
   preocupado: 'preocupado',
+};
+
+export const MASCOT_STATE_COLORS: Record<MascotState, string> = {
+  genial: '#6B8F71',
+  bien: '#8FAF7C',
+  regular: '#E8B75A',
+  preocupado: '#C97064',
 };
 
 export function avg(values: number[]) {
@@ -85,9 +85,9 @@ export function trailNodesFor(weeks: Week[], currentWeek: Week): TrailNode[] {
   }));
 }
 
-export function habitStreaksFor(weeks: Week[], currentWeek: Week) {
+export function habitStreaksFor(weeks: Week[], currentWeek: Week, habits: Habit[]) {
   const days = allDaysOf(weeks, currentWeek);
-  return HABITS.map((h) => ({ ...h, streak: streakFor(days, h.id) }))
+  return habits.map((h) => ({ ...h, streak: streakFor(days, h.id) }))
     .filter((h) => h.streak > 0)
     .sort((a, b) => b.streak - a.streak)
     .slice(0, 5)

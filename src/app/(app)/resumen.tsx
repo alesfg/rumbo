@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { ResumenEmptyState } from '@/components/rumbo/resumen-empty-state';
 import { RumboTabBar } from '@/components/rumbo/tab-bar';
 import { useRumboWeeks } from '@/hooks/use-rumbo-weeks';
 import { useRumboStore } from '@/store/rumboStore';
@@ -22,16 +24,15 @@ export default function ResumenScreen() {
   const sendChatMessage = useRumboStore((s) => s.sendChatMessage);
 
   const [inputHeight, setInputHeight] = useState(46);
+  const revealedWeekIds = useRef(new Set<string>()).current;
 
   if (weeks.length === 0) {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-rumbo-bg">
         <Text className="mb-3.5 px-5 font-display-bold text-2xl text-rumbo-text">Resumen semanal</Text>
-        <View className="px-5">
-          <Text className="font-body-medium text-[14.5px] leading-[1.4] text-rumbo-textSecondary">
-            Aún no has cerrado ninguna semana — vuelve por aquí cuando termines tu primera semana de check-ins.
-          </Text>
-        </View>
+        <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 16 }}>
+          <ResumenEmptyState />
+        </ScrollView>
         <RumboTabBar />
       </SafeAreaView>
     );
@@ -41,6 +42,9 @@ export default function ResumenScreen() {
   const hasSummary = !!selectedWeek.summary;
   const chatTyping = chatLoadingWeekId === selectedSummaryWeekId;
   const chatSendDisabled = !chatInput.trim() || chatTyping;
+
+  const shouldRevealDirection = hasSummary && !revealedWeekIds.has(selectedWeek.id);
+  if (hasSummary) revealedWeekIds.add(selectedWeek.id);
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-rumbo-bg">
@@ -93,10 +97,12 @@ export default function ResumenScreen() {
               </View>
             </View>
 
-            <View className="mb-4 rounded-[18px] bg-rumbo-text p-4">
+            <Animated.View
+              entering={shouldRevealDirection ? ZoomIn.duration(450) : undefined}
+              className="mb-4 rounded-[18px] bg-rumbo-text p-4">
               <Text className="mb-1.5 font-display-bold text-[11.5px] uppercase tracking-wide text-rumbo-gold">Tu dirección</Text>
               <Text className="font-display-semibold text-base leading-[1.4] text-white">{selectedWeek.summary.direccion}</Text>
-            </View>
+            </Animated.View>
 
             {selectedWeek.chat.map((m, i) => {
               const isUser = m.role === 'user';
