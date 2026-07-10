@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #EFE6D6; }
+    a { color: #C85A2A; text-decoration: none; }
+    a:hover { color: #E8703A; }
+    * { box-sizing: border-box; }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</helmet>
+<div style="width:100%;min-height:940px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%, #F6ECDA 0%, #EFE6D6 60%);padding:40px 0;font-family:'Figtree',sans-serif;">
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="402,874">
+
+<div style="height:100%;display:flex;flex-direction:column;background:#FFF8EE;">
+  <div style="flex:1;overflow:auto;padding-top:54px;">
+
+    <!-- ===================== INICIO ===================== -->
+    <sc-if value="{{ tabInicio }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:8px 20px 28px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px;">
+          <div>
+            <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:26px;color:#3A2A1F;">Hola 👋</div>
+            <div style="font-size:14px;color:#9C876F;font-weight:600;">{{ homeDateLabel }}</div>
+          </div>
+          <div style="width:38px;height:38px;border-radius:12px;background:#FFEFDC;display:flex;align-items:center;justify-content:center;font-size:18px;">🔥{{ totalLoggedDays }}</div>
+        </div>
+
+        <!-- mascot card -->
+        <div style="background:linear-gradient(180deg,#FFEFDC 0%,#FFE3C4 100%);border-radius:28px;padding:22px 20px 20px;position:relative;overflow:hidden;">
+          <svg width="128" height="128" viewBox="0 0 200 200" style="display:block;margin:0 auto;">
+            <ellipse cx="100" cy="150" rx="70" ry="40" fill="#E8703A" />
+            <path d="M40,90 L20,20 L85,70 Z" fill="#E8703A" />
+            <path d="M160,90 L180,20 L115,70 Z" fill="#E8703A" />
+            <path d="M46,88 L32,42 L80,72 Z" fill="#FFF3E2" />
+            <path d="M154,88 L168,42 L120,72 Z" fill="#FFF3E2" />
+            <ellipse cx="100" cy="110" rx="62" ry="58" fill="#E8703A" />
+            <path d="M100,150 L68,110 Q100,95 132,110 Z" fill="#FFF3E2" />
+            <circle cx="78" cy="102" r="9" fill="#3A2A1F" />
+            <circle cx="122" cy="102" r="9" fill="#3A2A1F" />
+            <circle cx="81" cy="99" r="2.4" fill="#fff" />
+            <circle cx="125" cy="99" r="2.4" fill="#fff" />
+            <sc-if value="{{ mascotWorried }}">
+              <path d="M64,80 L84,88" stroke="#3A2A1F" stroke-width="4" stroke-linecap="round" />
+              <path d="M136,80 L116,88" stroke="#3A2A1F" stroke-width="4" stroke-linecap="round" />
+              <path d="M156,58 Q162,72 154,78 Q146,72 152,58 Z" fill="#7FA8B8" />
+            </sc-if>
+            <path d="M94,112 L106,112 L100,122 Z" fill="#3A2A1F" />
+            <path d="{{ mascotMouthPath }}" stroke="#3A2A1F" stroke-width="6" fill="none" stroke-linecap="round" />
+            <sc-if value="{{ mascotShowBlush }}">
+              <ellipse cx="70" cy="118" rx="9" ry="6" fill="#F0A98A" opacity="0.7" />
+              <ellipse cx="130" cy="118" rx="9" ry="6" fill="#F0A98A" opacity="0.7" />
+            </sc-if>
+          </svg>
+          <div style="text-align:center;margin-top:2px;">
+            <span style="display:inline-block;background:#fff;border-radius:100px;padding:3px 12px;font-size:12px;font-weight:700;color:#C85A2A;font-family:'Baloo 2',sans-serif;">Rumbo · {{ mascotStateLabel }}</span>
+          </div>
+          <div style="background:#fff;border-radius:18px;padding:14px 16px;margin-top:14px;font-size:15px;line-height:1.45;color:#3A2A1F;font-weight:500;box-shadow:0 2px 10px rgba(58,42,31,0.06);">
+            {{ bubbleMessage }}
+          </div>
+          <sc-if value="{{ showCheckinCta }}">
+            <button onClick="{{ goRegistro }}" style="margin-top:12px;width:100%;background:#E8703A;color:#fff;border:none;border-radius:16px;padding:14px;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;cursor:pointer;">Check-in de hoy →</button>
+          </sc-if>
+        </div>
+
+        <!-- streaks -->
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <div style="flex:1;background:#E3EEE1;border-radius:18px;padding:14px;">
+            <div style="font-size:22px;">🏃</div>
+            <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px;color:#3A2A1F;margin-top:4px;">{{ exerciseStreak }} días</div>
+            <div style="font-size:12px;color:#5F7A64;font-weight:600;">seguidos con ejercicio</div>
+          </div>
+          <div style="flex:1;background:#F6E3DF;border-radius:18px;padding:14px;">
+            <div style="font-size:22px;">📱</div>
+            <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:20px;color:#3A2A1F;margin-top:4px;">{{ screenStreak }} noches</div>
+            <div style="font-size:12px;color:#A15B4F;font-weight:600;">de pantalla hasta tarde</div>
+          </div>
+        </div>
+
+        <!-- last direction preview -->
+        <div style="margin-top:16px;background:#FFF3E2;border:1.5px solid #F3D9BC;border-radius:18px;padding:16px;">
+          <div style="font-size:12px;font-weight:700;color:#C08A4E;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">Tu rumbo ahora mismo</div>
+          <div style="font-size:14.5px;color:#3A2A1F;line-height:1.4;font-weight:500;">{{ lastDirectionPhrase }}</div>
+          <a href="#" onClick="{{ goResumen }}" style="display:inline-block;margin-top:10px;font-size:13.5px;font-weight:700;color:#C85A2A;">Ver resumen completo →</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ===================== REGISTRO ===================== -->
+    <sc-if value="{{ tabRegistro }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:8px 20px 28px;">
+        <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:24px;color:#3A2A1F;margin-bottom:2px;">¿Qué tal hoy?</div>
+        <div style="font-size:14px;color:#9C876F;font-weight:600;margin-bottom:18px;">{{ homeDateLabel }} · 30 segundos y listos</div>
+
+        <sc-if value="{{ showRegistroForm }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#E8703A" stroke-width="2"/><path d="M9 10.5h.01M15 10.5h.01M8.5 14.5c1 1 2.2 1.5 3.5 1.5s2.5-.5 3.5-1.5" stroke="#E8703A" stroke-width="2" stroke-linecap="round"/></svg>
+              <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;color:#3A2A1F;">Ánimo</div>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#E8703A;">{{ moodWord }}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:flex-end;height:40px;margin-bottom:20px;">
+            <sc-for list="{{ moodOptions }}" as="opt" hint-placeholder-count="5">
+              <button onClick="{{ opt.select }}" style="{{ opt.style }}"></button>
+            </sc-for>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="#E8703A"/></svg>
+              <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;color:#3A2A1F;">Energía</div>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#E8703A;">{{ energyWord }}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:flex-end;height:40px;margin-bottom:20px;">
+            <sc-for list="{{ energyOptions }}" as="opt" hint-placeholder-count="5">
+              <button onClick="{{ opt.select }}" style="{{ opt.style }}"></button>
+            </sc-for>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z" fill="#E8703A"/></svg>
+              <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;color:#3A2A1F;">Sueño</div>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#E8703A;">{{ sleepWord }}</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:flex-end;height:40px;margin-bottom:24px;">
+            <sc-for list="{{ sleepOptions }}" as="opt" hint-placeholder-count="5">
+              <button onClick="{{ opt.select }}" style="{{ opt.style }}"></button>
+            </sc-for>
+          </div>
+
+          <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;color:#3A2A1F;margin-bottom:10px;">¿Qué se ha colado hoy?</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;">
+            <sc-for list="{{ habitsList }}" as="h" hint-placeholder-count="8">
+              <button onClick="{{ h.toggle }}" style="{{ h.style }}">{{ h.emoji }} {{ h.label }}</button>
+            </sc-for>
+          </div>
+
+          <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;color:#3A2A1F;margin-bottom:8px;">Nota libre (opcional)</div>
+          <textarea value="{{ noteValue }}" onChange="{{ onNoteChange }}" placeholder="Algo que quieras contarle a Rumbo…" style="width:100%;min-height:64px;border:1.5px solid #EEDFC8;border-radius:14px;padding:12px 14px;font-family:'Figtree',sans-serif;font-size:14.5px;color:#3A2A1F;resize:none;margin-bottom:20px;background:#FFFDF8;"></textarea>
+
+          <button onClick="{{ saveHandler }}" disabled="{{ saveDisabled }}" style="{{ saveButtonStyle }}">Guardar check-in</button>
+        </sc-if>
+
+        <sc-if value="{{ showRegistroSummary }}">
+          <div style="background:#FFF3E2;border-radius:20px;padding:18px;margin-top:4px;">
+            <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;color:#3A2A1F;margin-bottom:10px;">✅ Ya tengo lo de hoy</div>
+            <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+              <span style="background:#fff;border-radius:100px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#3A2A1F;">Ánimo: {{ todayMoodWord }}</span>
+              <span style="background:#fff;border-radius:100px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#3A2A1F;">Energía: {{ todayEnergyWord }}</span>
+              <span style="background:#fff;border-radius:100px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#3A2A1F;">Sueño: {{ todaySleepWord }}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+              <sc-for list="{{ todayActivitiesList }}" as="a" hint-placeholder-count="2">
+                <span style="{{ a.style }}">{{ a.emoji }} {{ a.label }}</span>
+              </sc-for>
+            </div>
+            <button onClick="{{ editHandler }}" style="background:#fff;border:1.5px solid #F3D9BC;border-radius:14px;padding:10px 16px;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:#C85A2A;cursor:pointer;">Editar</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ===================== RESUMEN ===================== -->
+    <sc-if value="{{ tabResumen }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:8px 0 20px;">
+        <div style="padding:0 20px;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:24px;color:#3A2A1F;margin-bottom:14px;">Resumen semanal</div>
+
+        <div style="display:flex;gap:8px;padding:0 20px;margin-bottom:16px;overflow-x:auto;">
+          <sc-for list="{{ weekTabs }}" as="wt" hint-placeholder-count="3">
+            <button onClick="{{ wt.select }}" style="{{ wt.style }}">{{ wt.label }}</button>
+          </sc-for>
+        </div>
+
+        <div style="padding:0 20px;">
+          <sc-if value="{{ hasSummary }}">
+            <div style="display:flex;gap:8px;margin-bottom:12px;align-items:flex-start;">
+              <div style="{{ foxAvatarStyle }}">🦊</div>
+              <div style="background:#fff;border-radius:18px;border-top-left-radius:4px;padding:12px 14px;font-size:14.5px;color:#3A2A1F;line-height:1.4;box-shadow:0 2px 8px rgba(58,42,31,0.06);max-width:280px;">
+                <div style="font-weight:700;font-family:'Baloo 2',sans-serif;color:#6B8F71;margin-bottom:6px;">Lo bueno 🌱</div>
+                <sc-for list="{{ positivos }}" as="p" hint-placeholder-count="3">
+                  <div style="margin-bottom:5px;">• {{ p }}</div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-bottom:12px;align-items:flex-start;">
+              <div style="{{ foxAvatarStyle }}">🦊</div>
+              <div style="background:#fff;border-radius:18px;border-top-left-radius:4px;padding:12px 14px;font-size:14.5px;color:#3A2A1F;line-height:1.4;box-shadow:0 2px 8px rgba(58,42,31,0.06);max-width:280px;">
+                <div style="font-weight:700;font-family:'Baloo 2',sans-serif;color:#B4695D;margin-bottom:6px;">Lo que se cuela 👀</div>
+                <sc-for list="{{ negativos }}" as="n" hint-placeholder-count="2">
+                  <div style="margin-bottom:5px;">• {{ n }}</div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="background:#3A2A1F;border-radius:18px;padding:16px;margin-bottom:16px;color:#fff;">
+              <div style="font-size:11.5px;font-weight:700;color:#E8B75A;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Tu dirección</div>
+              <div style="font-family:'Baloo 2',sans-serif;font-weight:600;font-size:16px;line-height:1.4;">{{ direccion }}</div>
+            </div>
+
+            <sc-for list="{{ chatMessages }}" as="m" hint-placeholder-count="1">
+              <div style="{{ m.rowStyle }}">
+                <sc-if value="{{ m.isAssistant }}"><div style="{{ foxAvatarStyle }}">🦊</div></sc-if>
+                <div style="{{ m.bubbleStyle }}">{{ m.text }}</div>
+              </div>
+            </sc-for>
+
+            <sc-if value="{{ chatTyping }}">
+              <div style="display:flex;gap:8px;margin-bottom:12px;">
+                <div style="{{ foxAvatarStyle }}">🦊</div>
+                <div style="background:#fff;border-radius:18px;border-top-left-radius:4px;padding:14px 16px;font-size:20px;letter-spacing:2px;color:#C9BBA8;box-shadow:0 2px 8px rgba(58,42,31,0.06);">···</div>
+              </div>
+            </sc-if>
+
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <input value="{{ chatInputValue }}" onChange="{{ onChatInputChange }}" onKeyDown="{{ onChatKeyDown }}" placeholder="Responde a Rumbo…" style="flex:1;border:1.5px solid #EEDFC8;border-radius:100px;padding:12px 16px;font-family:'Figtree',sans-serif;font-size:14.5px;color:#3A2A1F;background:#FFFDF8;" />
+              <button onClick="{{ chatSendHandler }}" disabled="{{ chatSendDisabled }}" style="{{ chatSendButtonStyle }}">➤</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ showGenerate }}">
+            <div style="display:flex;gap:8px;margin-bottom:16px;align-items:flex-start;">
+              <div style="{{ foxAvatarStyle }}">🦊</div>
+              <div style="background:#fff;border-radius:18px;border-top-left-radius:4px;padding:12px 14px;font-size:14.5px;color:#3A2A1F;line-height:1.4;box-shadow:0 2px 8px rgba(58,42,31,0.06);max-width:280px;">Esta semana ya se cerró y aún no le he echado un vistazo. ¿Te cuento cómo te ha ido?</div>
+            </div>
+            <button onClick="{{ generateHandler }}" disabled="{{ summaryLoading }}" style="{{ generateButtonStyle }}">{{ generateButtonLabel }}</button>
+            <sc-if value="{{ summaryError }}">
+              <div style="margin-top:10px;font-size:13.5px;color:#B4695D;font-weight:600;">{{ summaryError }}</div>
+            </sc-if>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ===================== MI RUMBO ===================== -->
+    <sc-if value="{{ tabRumbo }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:8px 20px 28px;">
+        <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:24px;color:#3A2A1F;margin-bottom:14px;">Mi rumbo</div>
+
+        <div style="background:#FFF3E2;border-radius:22px;padding:20px 16px;margin-bottom:20px;">
+          <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:#C08A4E;margin-bottom:14px;">Trayectoria semanal</div>
+          <svg width="100%" height="150" viewBox="0 0 320 150">
+            <path d="M20,120 Q90,40 160,80 T300,30" stroke="#F3D9BC" stroke-width="6" fill="none" stroke-linecap="round" />
+            <sc-for list="{{ trailNodes }}" as="n" hint-placeholder-count="4">
+              <circle cx="{{ n.x }}" cy="{{ n.y }}" r="{{ n.r }}" fill="{{ n.color }}" onClick="{{ n.goTo }}" style="cursor:pointer;" />
+            </sc-for>
+          </svg>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;">
+            <sc-for list="{{ trailNodes }}" as="n" hint-placeholder-count="4">
+              <div style="font-size:11px;font-weight:600;color:#9C876F;text-align:center;flex:1;">{{ n.shortLabel }}</div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="background:#FFFDF8;border:1.5px solid #F0E4D0;border-radius:22px;padding:20px 16px;margin-bottom:20px;">
+          <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:#3A2A1F;margin-bottom:4px;">Tendencia mensual</div>
+          <div style="display:flex;gap:14px;margin-bottom:10px;">
+            <div style="font-size:12px;color:#E8703A;font-weight:700;">● Ánimo</div>
+            <div style="font-size:12px;color:#7FA8B8;font-weight:700;">● Energía</div>
+          </div>
+          <svg width="100%" height="120" viewBox="0 0 320 120">
+            <polyline points="{{ chartMoodPoints }}" fill="none" stroke="#E8703A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+            <polyline points="{{ chartEnergyPoints }}" fill="none" stroke="#7FA8B8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2,6" />
+          </svg>
+        </div>
+
+        <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:#3A2A1F;margin-bottom:10px;">Rachas activas</div>
+        <sc-for list="{{ habitStreaksList }}" as="s" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 4px rgba(58,42,31,0.05);">
+            <div style="font-size:20px;">{{ s.emoji }}</div>
+            <div style="flex:1;font-size:14px;font-weight:600;color:#3A2A1F;">{{ s.label }}</div>
+            <div style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:{{ s.color }};">🔥 {{ s.streak }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+  </div>
+
+  <!-- ===================== TAB BAR ===================== -->
+  <div style="display:flex;border-top:1px solid #F0E4D0;background:#FFFDF8;padding:8px 8px 6px;">
+    <button onClick="{{ goInicio }}" style="{{ tabBtnStyleInicio }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 11L12 4l8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1v-8z" fill="{{ iconColorInicio }}"/></svg>
+      <div style="font-size:10.5px;font-weight:700;margin-top:2px;">Inicio</div>
+    </button>
+    <button onClick="{{ goRegistro }}" style="{{ tabBtnStyleRegistro }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="{{ iconColorRegistro }}" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div style="font-size:10.5px;font-weight:700;margin-top:2px;">Registro</div>
+    </button>
+    <button onClick="{{ goResumen }}" style="{{ tabBtnStyleResumen }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 4h16v12H8l-4 4V4z" fill="{{ iconColorResumen }}"/></svg>
+      <div style="font-size:10.5px;font-weight:700;margin-top:2px;">Resumen</div>
+    </button>
+    <button onClick="{{ goRumbo }}" style="{{ tabBtnStyleRumbo }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="{{ iconColorRumbo }}" stroke-width="2"/><path d="M15 9l-2 6-2-2-4 2 4-8 4 2z" fill="{{ iconColorRumbo }}"/></svg>
+      <div style="font-size:10.5px;font-weight:700;margin-top:2px;">Mi rumbo</div>
+    </button>
+  </div>
+</div>
+
+</x-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const HABIT_COLORS = {
+  positive: { bg: '#E3EEE1', text: '#4E6E54', selBg: '#6B8F71', selText: '#fff' },
+  negative: { bg: '#F6E3DF', text: '#A15B4F', selBg: '#C97064', selText: '#fff' },
+};
+
+const MOUTH_CONTROL_Y = { genial: 158, bien: 142, regular: 124, preocupado: 104 };
+const MASCOT_LABELS = { genial: 'genial', bien: 'bien', regular: 'regular', preocupado: 'preocupado' };
+
+function avg(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0; }
+
+class Component extends DCLogic {
+  state = {
+    ready: false,
+    activeTab: 'inicio',
+    weeks: [],
+    currentWeek: null,
+    editing: false,
+    draft: { mood: 0, energy: 0, sleep: 0, activities: [], note: '' },
+    selectedSummaryWeekId: 'w3',
+    summaryLoading: false,
+    summaryError: null,
+    chatInput: '',
+    chatLoadingWeekId: null,
+  };
+
+  componentDidMount() {
+    import('./rumbo-data.js').then((mod) => {
+      this.data = mod;
+      const weeks = mod.WEEKS.map((w) => ({
+        ...w,
+        days: w.days.map((d) => ({ ...d, activities: [...d.activities] })),
+        summary: w.summary ? JSON.parse(JSON.stringify(w.summary)) : null,
+        chat: w.chat.map((c) => ({ ...c })),
+      }));
+      const currentWeek = {
+        ...mod.CURRENT_WEEK,
+        days: mod.CURRENT_WEEK.days.map((d) => ({ ...d, activities: [...d.activities] })),
+      };
+      this.setState({ weeks, currentWeek, ready: true });
+    });
+  }
+
+  setTab(tab) { this.setState({ activeTab: tab }); }
+  goToResumenLatest() { this.setState({ activeTab: 'resumen', selectedSummaryWeekId: 'w3' }); }
+
+  setDraftField(field, value) {
+    this.setState((s) => ({ draft: { ...s.draft, [field]: value } }));
+  }
+
+  toggleDraftActivity(id) {
+    this.setState((s) => {
+      const has = s.draft.activities.includes(id);
+      return {
+        draft: {
+          ...s.draft,
+          activities: has ? s.draft.activities.filter((a) => a !== id) : [...s.draft.activities, id],
+        },
+      };
+    });
+  }
+
+  submitToday() {
+    this.setState((s) => {
+      const days = [...s.currentWeek.days];
+      days[2] = {
+        mood: s.draft.mood || 3,
+        energy: s.draft.energy || 3,
+        sleep: s.draft.sleep || 3,
+        activities: s.draft.activities,
+        note: s.draft.note,
+      };
+      return { currentWeek: { ...s.currentWeek, days }, editing: false };
+    });
+  }
+
+  editToday() {
+    this.setState((s) => {
+      const entry = s.currentWeek.days[2] || { mood: 3, energy: 3, sleep: 3, activities: [], note: '' };
+      return {
+        draft: { mood: entry.mood, energy: entry.energy, sleep: entry.sleep, activities: [...entry.activities], note: entry.note },
+        editing: true,
+      };
+    });
+  }
+
+  selectSummaryWeek(id) { this.setState({ selectedSummaryWeekId: id, summaryError: null }); }
+
+  async generateSummary(weekId) {
+    if (!this.data) return;
+    this.setState({ summaryLoading: true, summaryError: null });
+    const idx = this.state.weeks.findIndex((w) => w.id === weekId);
+    const week = this.state.weeks[idx];
+    const prevWeek = this.state.weeks[idx - 1];
+    const { system, messages } = this.data.buildWeeklySummaryPrompt(week);
+    try {
+      const text = await window.claude.complete({ system, messages });
+      const cleaned = text.trim().replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/```\s*$/, '');
+      const parsed = JSON.parse(cleaned);
+      let trend = 'flat';
+      if (prevWeek) {
+        const cur = avg(week.days.map((d) => d.mood));
+        const prev = avg(prevWeek.days.map((d) => d.mood));
+        trend = cur - prev > 0.25 ? 'up' : prev - cur > 0.25 ? 'down' : 'flat';
+      }
+      const seedChat = parsed.preguntas && parsed.preguntas[0] ? [{ role: 'assistant', text: parsed.preguntas[0] }] : [];
+      this.setState((s) => ({
+        weeks: s.weeks.map((w) => (w.id === weekId ? { ...w, summary: parsed, trend, chat: seedChat } : w)),
+        summaryLoading: false,
+      }));
+    } catch (e) {
+      this.setState({ summaryLoading: false, summaryError: 'No he podido pensar el resumen ahora mismo. ¿Lo intentamos otra vez?' });
+    }
+  }
+
+  setChatInput(v) { this.setState({ chatInput: v }); }
+
+  async sendChatMessage(weekId) {
+    const text = this.state.chatInput.trim();
+    if (!text || !this.data) return;
+    this.setState((s) => ({
+      chatInput: '',
+      weeks: s.weeks.map((w) => (w.id === weekId ? { ...w, chat: [...w.chat, { role: 'user', text }] } : w)),
+      chatLoadingWeekId: weekId,
+    }));
+    const week = this.state.weeks.find((w) => w.id === weekId);
+    const history = [...week.chat, { role: 'user', text }];
+    const system = this.data.buildChatContext(week, week.summary);
+    const messages = history.map((m) => ({ role: m.role, content: m.text }));
+    try {
+      const reply = await window.claude.complete({ system, messages });
+      this.setState((s) => ({
+        weeks: s.weeks.map((w) => (w.id === weekId ? { ...w, chat: [...w.chat, { role: 'assistant', text: reply.trim() }] } : w)),
+        chatLoadingWeekId: null,
+      }));
+    } catch (e) {
+      this.setState((s) => ({
+        weeks: s.weeks.map((w) => (w.id === weekId ? { ...w, chat: [...w.chat, { role: 'assistant', text: 'Se me ha ido el hilo un momento — ¿me lo repites?' }] } : w)),
+        chatLoadingWeekId: null,
+      }));
+    }
+  }
+
+  renderVals() {
+    if (!this.state.ready) return { ready: false, tabInicio: false, tabRegistro: false, tabResumen: false, tabRumbo: false };
+    const { weeks, currentWeek, draft, activeTab, editing, selectedSummaryWeekId, summaryLoading, summaryError, chatInput, chatLoadingWeekId } = this.state;
+    const HABITS = this.data.HABITS;
+    const MOOD_SCALE = this.data.MOOD_SCALE, ENERGY_SCALE = this.data.ENERGY_SCALE, SLEEP_SCALE = this.data.SLEEP_SCALE;
+
+    const allDays = [...weeks.flatMap((w) => w.days), ...currentWeek.days];
+    const streakFor = (id) => {
+      let c = 0;
+      for (let i = allDays.length - 1; i >= 0; i--) {
+        if (allDays[i].activities.includes(id)) c++; else break;
+      }
+      return c;
+    };
+    const totalLoggedDays = allDays.length;
+    const last7 = allDays.slice(-7);
+    const avgMood7 = avg(last7.map((d) => d.mood)) || 3;
+    const mascotState = avgMood7 >= 4.2 ? 'genial' : avgMood7 >= 3.3 ? 'bien' : avgMood7 >= 2.5 ? 'regular' : 'preocupado';
+
+    const todaySubmitted = currentWeek.days.length > 2;
+    const exerciseStreak = streakFor('ejercicio');
+    const screenStreak = streakFor('pantallas_tarde');
+
+    const w3 = weeks.find((w) => w.id === 'w3');
+    const w2 = weeks.find((w) => w.id === 'w2');
+    const lastDirectionPhrase = w3.summary ? w3.summary.direccion : w2.summary.direccion;
+
+    let bubbleMessage;
+    if (!todaySubmitted) bubbleMessage = 'Aún no sé cómo ha ido tu día de hoy. ¿Me lo cuentas? Treinta segundos y ya.';
+    else if (exerciseStreak >= 2) bubbleMessage = `Llevas ${exerciseStreak} días seguidos moviéndote. Se nota, y no solo en el ánimo.`;
+    else bubbleMessage = 'Ya tengo lo de hoy apuntado. Seguimos sumando días.';
+
+    // ---- home date ----
+    const homeDateLabel = 'Miércoles 8 de julio';
+
+    // ---- mascot mouth ----
+    const mascotMouthPath = `M65,122 Q100,${MOUTH_CONTROL_Y[mascotState]} 135,122`;
+
+    // ---- registro: scales (bar-meter, no stock emoji) ----
+    const barHeights = [14, 21, 28, 34, 40];
+    const buildScale = (scale, field) => scale.map((opt, i) => {
+      const val = draft[field];
+      const filled = val >= opt.v;
+      const isSelected = val === opt.v;
+      return {
+        ...opt,
+        select: () => this.setDraftField(field, opt.v),
+        style: `flex:1;height:${barHeights[i]}px;border-radius:8px;border:none;cursor:pointer;transition:all .15s;background:${filled ? '#E8703A' : '#EEDFC8'};opacity:${!filled && val ? 0.6 : 1};outline:${isSelected ? '2px solid #C85A2A' : 'none'};outline-offset:2px;`,
+      };
+    });
+    const moodOptions = buildScale(MOOD_SCALE, 'mood');
+    const energyOptions = buildScale(ENERGY_SCALE, 'energy');
+    const sleepOptions = buildScale(SLEEP_SCALE, 'sleep');
+    const wordFor = (scale, v) => (scale.find((o) => o.v === v) || {}).word || '—';
+    const moodWord = wordFor(MOOD_SCALE, draft.mood);
+    const energyWord = wordFor(ENERGY_SCALE, draft.energy);
+    const sleepWord = wordFor(SLEEP_SCALE, draft.sleep);
+
+    const habitsList = HABITS.map((h) => {
+      const selected = draft.activities.includes(h.id);
+      const c = HABIT_COLORS[h.polarity];
+      return {
+        ...h,
+        toggle: () => this.toggleDraftActivity(h.id),
+        style: `padding:9px 14px;border-radius:100px;border:none;font-size:13.5px;font-weight:600;cursor:pointer;background:${selected ? c.selBg : c.bg};color:${selected ? c.selText : c.text};`,
+      };
+    });
+
+    const saveDisabled = !(draft.mood && draft.energy && draft.sleep);
+    const saveButtonStyle = `width:100%;border:none;border-radius:16px;padding:15px;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;cursor:${saveDisabled ? 'default' : 'pointer'};background:${saveDisabled ? '#EEDFC8' : '#E8703A'};color:${saveDisabled ? '#B7A688' : '#fff'};`;
+
+    const showRegistroForm = !todaySubmitted || editing;
+    const showRegistroSummary = todaySubmitted && !editing;
+    const todayEntry = currentWeek.days[2];
+    const todayMoodWord = todayEntry ? wordFor(MOOD_SCALE, todayEntry.mood) : '';
+    const todayEnergyWord = todayEntry ? wordFor(ENERGY_SCALE, todayEntry.energy) : '';
+    const todaySleepWord = todayEntry ? wordFor(SLEEP_SCALE, todayEntry.sleep) : '';
+    const todayActivitiesList = todayEntry ? todayEntry.activities.map((id) => {
+      const h = HABITS.find((x) => x.id === id);
+      const c = HABIT_COLORS[h.polarity];
+      return { ...h, style: `padding:6px 12px;border-radius:100px;font-size:12.5px;font-weight:600;background:${c.bg};color:${c.text};` };
+    }) : [];
+
+    // ---- resumen ----
+    const weekTabs = weeks.map((w) => ({
+      id: w.id,
+      label: w.label.replace('Semana del ', ''),
+      select: () => this.selectSummaryWeek(w.id),
+      style: `flex-shrink:0;padding:9px 14px;border-radius:100px;border:none;font-size:12.5px;font-weight:700;cursor:pointer;background:${w.id === selectedSummaryWeekId ? '#3A2A1F' : '#FFF3E2'};color:${w.id === selectedSummaryWeekId ? '#fff' : '#C08A4E'};white-space:nowrap;`,
+    }));
+    const selectedWeek = weeks.find((w) => w.id === selectedSummaryWeekId);
+    const hasSummary = !!selectedWeek.summary;
+    const showGenerate = !hasSummary;
+    const positivos = hasSummary ? selectedWeek.summary.positivos : [];
+    const negativos = hasSummary ? selectedWeek.summary.negativos : [];
+    const direccion = hasSummary ? selectedWeek.summary.direccion : '';
+    const foxAvatarStyle = 'width:30px;height:30px;border-radius:50%;background:#FFEFDC;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;';
+    const chatMessages = (selectedWeek.chat || []).map((m) => ({
+      ...m,
+      isAssistant: m.role === 'assistant',
+      rowStyle: `display:flex;gap:8px;margin-bottom:12px;${m.role === 'user' ? 'justify-content:flex-end;' : ''}`,
+      bubbleStyle: m.role === 'user'
+        ? "background:#E8703A;color:#fff;border-radius:18px;border-top-right-radius:4px;padding:11px 14px;font-size:14.5px;line-height:1.4;max-width:240px;"
+        : "background:#fff;border-radius:18px;border-top-left-radius:4px;padding:11px 14px;font-size:14.5px;color:#3A2A1F;line-height:1.4;box-shadow:0 2px 8px rgba(58,42,31,0.06);max-width:260px;",
+    }));
+    const chatTyping = chatLoadingWeekId === selectedSummaryWeekId;
+    const chatSendDisabled = !chatInput.trim() || chatTyping;
+    const chatSendButtonStyle = `width:46px;height:46px;border-radius:50%;border:none;font-size:16px;background:${chatSendDisabled ? '#EEDFC8' : '#E8703A'};color:${chatSendDisabled ? '#B7A688' : '#fff'};cursor:${chatSendDisabled ? 'default' : 'pointer'};flex-shrink:0;`;
+    const generateButtonLabel = summaryLoading ? 'Pensando…' : 'Generar resumen ✨';
+    const generateButtonStyle = `width:100%;border:none;border-radius:16px;padding:15px;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15.5px;cursor:${summaryLoading ? 'default' : 'pointer'};background:${summaryLoading ? '#EEDFC8' : '#3A2A1F'};color:${summaryLoading ? '#B7A688' : '#fff'};`;
+
+    // ---- mi rumbo ----
+    const trendColor = { up: '#6B8F71', flat: '#E8B75A', down: '#C97064', pending: '#C9BBA8' };
+    const nodePositions = [{ x: 20, y: 120 }, { x: 90, y: 45 }, { x: 195, y: 78 }, { x: 300, y: 30 }];
+    const allW = [...weeks, currentWeek];
+    const trailNodes = allW.map((w, i) => ({
+      x: nodePositions[i].x, y: nodePositions[i].y, r: i === allW.length - 1 ? 9 : 7,
+      color: trendColor[w.trend] || '#C9BBA8',
+      shortLabel: w.label.replace('Semana del ', '').replace(/ al .*/, ''),
+      goTo: w.status === 'open' ? undefined : () => { this.selectSummaryWeek(w.id); this.setTab('resumen'); },
+    }));
+
+    const weeksForChart = [...weeks, currentWeek].filter((w) => w.days.length > 0);
+    const chartW = 320, chartPad = 10, stepX = (chartW - chartPad * 2) / Math.max(weeksForChart.length - 1, 1);
+    const toY = (v) => 108 - ((v - 1) / 4) * 90;
+    const chartMoodPoints = weeksForChart.map((w, i) => `${chartPad + i * stepX},${toY(avg(w.days.map((d) => d.mood)))}`).join(' ');
+    const chartEnergyPoints = weeksForChart.map((w, i) => `${chartPad + i * stepX},${toY(avg(w.days.map((d) => d.energy)))}`).join(' ');
+
+    const habitStreaksList = HABITS.map((h) => ({ ...h, streak: streakFor(h.id) }))
+      .filter((h) => h.streak > 0)
+      .sort((a, b) => b.streak - a.streak)
+      .slice(0, 5)
+      .map((h) => ({ ...h, color: h.polarity === 'positive' ? '#6B8F71' : '#C97064' }));
+
+    const tabStyle = (tab) => `flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 0;border:none;background:transparent;cursor:pointer;color:${activeTab === tab ? '#E8703A' : '#B7A688'};`;
+    const iconColor = (tab) => (activeTab === tab ? '#E8703A' : '#B7A688');
+
+    return {
+      ready: true,
+      tabInicio: activeTab === 'inicio', tabRegistro: activeTab === 'registro', tabResumen: activeTab === 'resumen', tabRumbo: activeTab === 'rumbo',
+      goInicio: () => this.setTab('inicio'), goRegistro: () => this.setTab('registro'), goResumen: () => this.goToResumenLatest(), goRumbo: () => this.setTab('rumbo'),
+      tabBtnStyleInicio: tabStyle('inicio'), tabBtnStyleRegistro: tabStyle('registro'), tabBtnStyleResumen: tabStyle('resumen'), tabBtnStyleRumbo: tabStyle('rumbo'),
+      iconColorInicio: iconColor('inicio'), iconColorRegistro: iconColor('registro'), iconColorResumen: iconColor('resumen'), iconColorRumbo: iconColor('rumbo'),
+
+      homeDateLabel, totalLoggedDays, mascotMouthPath, mascotWorried: mascotState === 'preocupado', mascotShowBlush: mascotState === 'genial' || mascotState === 'bien',
+      mascotStateLabel: MASCOT_LABELS[mascotState], bubbleMessage, showCheckinCta: !todaySubmitted,
+      exerciseStreak, screenStreak, lastDirectionPhrase,
+
+      showRegistroForm, showRegistroSummary, moodOptions, energyOptions, sleepOptions, habitsList,
+      moodWord, energyWord, sleepWord,
+      noteValue: draft.note, onNoteChange: (e) => this.setDraftField('note', e.target.value),
+      saveHandler: () => this.submitToday(), saveDisabled, saveButtonStyle,
+      todayMoodWord, todayEnergyWord, todaySleepWord, todayActivitiesList, editHandler: () => this.editToday(),
+
+      weekTabs, hasSummary, showGenerate, positivos, negativos, direccion, foxAvatarStyle, chatMessages, chatTyping,
+      chatInputValue: chatInput, onChatInputChange: (e) => this.setChatInput(e.target.value),
+      onChatKeyDown: (e) => { if (e.key === 'Enter' && !chatSendDisabled) this.sendChatMessage(selectedSummaryWeekId); },
+      chatSendHandler: () => this.sendChatMessage(selectedSummaryWeekId), chatSendDisabled, chatSendButtonStyle,
+      generateHandler: () => this.generateSummary(selectedSummaryWeekId), generateButtonLabel, generateButtonStyle, summaryLoading, summaryError,
+
+      trailNodes, chartMoodPoints, chartEnergyPoints, habitStreaksList,
+    };
+  }
+}
+
+</script>
+</body>
+</html>
